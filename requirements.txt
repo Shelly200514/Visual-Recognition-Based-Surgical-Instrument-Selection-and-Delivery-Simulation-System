@@ -1,0 +1,5 @@
+numpy>=2,<3
+mujoco==4.2.0
+mink==1.5.0
+quadprog>=0.1.13
+opencv-python>=4.10
