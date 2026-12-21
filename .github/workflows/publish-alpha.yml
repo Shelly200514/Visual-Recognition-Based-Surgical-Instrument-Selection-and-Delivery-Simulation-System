@@ -1,0 +1,42 @@
+name: Publish ScrubRelay v0.1.0-alpha
+on:
+  push:
+    branches: [release/build-v0.1.0-alpha]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REV: 8e584606d10cf4604d39fc963a11ee2b60a2ad60
+      TAG: v0.1.0-alpha
+    steps:
+      - name: Fetch the exact source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir ScrubRelay
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$REV" > source.tar.gz
+          tar -xzf source.tar.gz --strip-components=1 -C ScrubRelay
+      - name: Bundle pinned G1 assets
+        run: |
+          set -eu
+          python3 ScrubRelay/fetch_model.py
+          test "$(find ScrubRelay/models -iname '*.stl' | wc -l)" -eq 49
+          test -s ScrubRelay/models/unitree_g1/LICENSE
+          zip -qr ScrubRelay-G1.zip ScrubRelay
+          unzip -tq ScrubRelay-G1.zip
+      - name: Publish pre-release for the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release create "$TAG" ScrubRelay-G1.zip --repo "$GITHUB_REPOSITORY" --target "$REV" --prerelease --title 'ScrubRelay v0.1.0-alpha · G1 手术器械递送仿真' --notes '首个运动学仿真预发布版。G1 使用 RGB-D 相机定位带彩色标记的手术剪、镊子和手术刀，通过 Mink 求解右臂逆运动学，完成递送与复位。
+
+          下载 ScrubRelay-G1.zip 获取源码、G1 模型及许可。在 Python 3.12 虚拟环境中运行 python -m pip install -r requirements.txt，再运行 python -m scrub_relay --tool forceps。其他器械参数为 scissors 和 scalpel。使用自动生成的源码包时需先运行 python fetch_model.py。
+
+          Linux 无窗口测试覆盖三种器械、目标缺失和抓取位置错误。当前以运动学绑定模拟抓取，未验证物理接触及避碰，不含已训练的 YOLO 权重。仅用于仿真教学。'
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets
