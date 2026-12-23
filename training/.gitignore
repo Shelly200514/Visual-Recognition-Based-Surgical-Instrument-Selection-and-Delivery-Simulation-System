@@ -1,0 +1,7 @@
+.venv/
+datasets/
+runs/
+pretrained/
+*.pt
+*.pth
+__pycache__/
