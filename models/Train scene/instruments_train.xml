@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="scrubrelay_train">
+    <compiler angle="degree" />
+    <visual>
+        <global offwidth="640" offheight="480" />
+        <quality offsamples="0" />
+    </visual>
+    <asset>
+        <mesh name="mesh_054" file="../instruments_3dcosi/mujoco_meshes/054_instrument3DCOSI_Scalpels.stl" scale="0.001 0.001 0.001" />
+        <mesh name="mesh_058" file="../instruments_3dcosi/mujoco_meshes/058_instrument3DCOSI_Scalpels.stl" scale="0.001 0.001 0.001" />
+        <mesh name="mesh_062" file="../instruments_3dcosi/mujoco_meshes/062_instrument3DCOSI_Scalpels.stl" scale="0.001 0.001 0.001" />
+        <mesh name="mesh_063" file="../instruments_3dcosi/mujoco_meshes/063_instrument3DCOSI_Scissors.stl" scale="0.001 0.001 0.001" />
+        <mesh name="mesh_071" file="../instruments_3dcosi/mujoco_meshes/071_instrument3DCOSI_Scissors.stl" scale="0.001 0.001 0.001" />
+        <mesh name="mesh_079" file="../instruments_3dcosi/mujoco_meshes/079_instrument3DCOSI_Scissors.stl" scale="0.001 0.001 0.001" />
+        <mesh name="mesh_093" file="../instruments_3dcosi/mujoco_meshes/093_instrument3DCOSI_Tweezers.stl" scale="0.001 0.001 0.001" />
+        <mesh name="mesh_095" file="../instruments_3dcosi/mujoco_meshes/095_instrument3DCOSI_Tweezers.stl" scale="0.001 0.001 0.001" />
+        <mesh name="mesh_098" file="../instruments_3dcosi/mujoco_meshes/098_instrument3DCOSI_Tweezers.stl" scale="0.001 0.001 0.001" />
+    </asset>
+    <worldbody>
+        <light pos="0 0 1" dir="0 0 -1" diffuse="0.8 0.8 0.8" />
+        <geom name="table" type="box" size="0.36 0.29 0.01" rgba="0.2 0.3 0.4 1" />
+        <camera name="top" pos="0 0 0.64" fovy="45" />
+        <body name="tool_054" pos="-0.22 -0.16 0">
+            <geom name="instrument_054" type="mesh" mesh="mesh_054" pos="-0.00221687786 0.0188713944 0.011652788" quat="-0.271211565 0.258840099 0.64906049 0.661941516" rgba="0.8 0.8 0.8 1" contype="0" conaffinity="0" />
+        </body>
+        <body name="tool_058" pos="0 -0.16 0">
+            <geom name="instrument_058" type="mesh" mesh="mesh_058" pos="-0.00090720669 -0.00489349138 0.0222372346" quat="-0.0871753352 0.697863396 -0.0985405455 0.704043253" rgba="0.8 0.8 0.8 1" contype="0" conaffinity="0" />
+        </body>
+        <body name="tool_062" pos="0.22 -0.16 0">
+            <geom name="instrument_062" type="mesh" mesh="mesh_062" pos="0.00248834212 0.0150096183 0.0321273648" quat="0.468167836 -0.163421911 0.86828194 -0.0140935891" rgba="0.8 0.8 0.8 1" contype="0" conaffinity="0" />
+        </body>
+        <body name="tool_063" pos="-0.22 0 0">
+            <geom name="instrument_063" type="mesh" mesh="mesh_063" pos="-0.0070135149 -0.00224752856 -0.00702970483" quat="0.471849182 0.391438614 0.253210083 0.748344048" rgba="0.8 0.8 0.8 1" contype="0" conaffinity="0" />
+        </body>
+        <body name="tool_071" pos="0 0 0">
+            <geom name="instrument_071" type="mesh" mesh="mesh_071" pos="0.0314393742 -0.0133905857 0.407467074" quat="0.592805664 0.0165322928 -0.00230790104 0.805172529" rgba="0.8 0.8 0.8 1" contype="0" conaffinity="0" />
+        </body>
+        <body name="tool_079" pos="0.22 0 0">
+            <geom name="instrument_079" type="mesh" mesh="mesh_079" pos="-0.00109641598 0.00482568691 0.0489122248" quat="0.547425103 -0.0601617167 0.831575129 0.0720356019" rgba="0.8 0.8 0.8 1" contype="0" conaffinity="0" />
+        </body>
+        <body name="tool_093" pos="-0.22 0.16 0">
+            <geom name="instrument_093" type="mesh" mesh="mesh_093" pos="-0.0322791986 -0.00701171348 0.04253826" quat="-0.247450788 -0.22038803 -0.0110481267 0.943437948" rgba="0.8 0.8 0.8 1" contype="0" conaffinity="0" />
+        </body>
+        <body name="tool_095" pos="0 0.16 0">
+            <geom name="instrument_095" type="mesh" mesh="mesh_095" pos="-0.00319833429 0.00863351669 0.0480510272" quat="0.581264439 -0.080316047 0.808562701 0.043673132" rgba="0.8 0.8 0.8 1" contype="0" conaffinity="0" />
+        </body>
+        <body name="tool_098" pos="0.22 0.16 0">
+            <geom name="instrument_098" type="mesh" mesh="mesh_098" pos="0.00618263683 0.0131510042 0.0361686562" quat="0.44035221 0.0769824159 0.881660627 0.151123055" rgba="0.8 0.8 0.8 1" contype="0" conaffinity="0" />
+        </body>
+    </worldbody>
+</mujoco>

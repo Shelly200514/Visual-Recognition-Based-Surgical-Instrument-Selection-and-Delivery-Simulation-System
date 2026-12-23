@@ -1,37 +1,39 @@
-# ScrubRelay
+# ScrubRelay · v0.2.0 数据采集版
 
-基于机器视觉的人形机器人手术器械选择与递送仿真。课程设计原型，仅用于仿真。
+面向医疗辅助机器人的手术器械视觉感知与对照实验。为期三周的本科综合课设，均为仿真，不用于临床操作。旧版 G1 演示见 [Alpha 文档](docs/ALPHA.md) 与原 [Release](https://github.com/Shelly200514/scrub-relay/releases/tag/v0.1.0-alpha)，不代表真实物理抓取。
 
-## Windows 快速启动
+## 当前阶段
 
-在项目根目录打开 PowerShell。推荐 64 位 Python 3.12。若已使用自备虚拟环境，可直接用其中的 Python。
+- 验证九种 3D-COSI 器械扫描网格（刀、剪、镊，各三件）。
+- MuJoCo RGB-D 仿真、随机布局、位置姿态/相机/光照/桌面颜色和表面参数变化。
+- 生成 3,000 张独立场景图像，10,428 个可见器械实例，训练/验证/测试 = 2100/450/450；全部通过尺寸、掩膜 ID、前景深度、可见性与 RGB 重复检查。
+- 三组正式模型尚未训练。下一步转换 YOLO 标签与分类裁剪数据。
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe fetch_model.py
-.\.venv\Scripts\python.exe -m scrub_relay --tool forceps
+| 方案 | 视觉识别路线 |
+|---|---|
+| A | YOLO26n-seg 直接九分类 |
+| B | 三分类 YOLO26n-seg + ResNet18 细分类 |
+| C | 共用 B 的 YOLO + DeiT-Tiny 细分类 |
+
+## 目录
+
+```text
+Capture/                     # 场景构建、数据采集、校验源码
+  Image/                     # 本地数据，不入库
+models/
+  Train scene/               # MJCF 场景
+  instruments_3dcosi/        # 下载来源、校验清单、网格简化脚本；无原始 STL
+scrub_relay/                 # 保留历史 Alpha 演示
+tests/                       # 原 Alpha 仿真测试
+docs/                        # 阶段说明和数据集统计
 ```
 
-GitHub 源码版首次运行需联网下载模型。含模型压缩包可以跳过 fetch_model.py。窗口会播放一次任务，复位后停留两秒。参数 scissors、forceps、scalpel 分别对应红色手术剪、绿色镊子、蓝色手术刀。黄色区域为放置位置。
+## 复现
 
-## 验证
+环境：Python 3.12、MuJoCo 4.2.0、OpenCV、NumPy。安装 `requirements.txt`；另需模型资产，[获取方式和采集命令](docs/DATASET.md)。本 Release 不包含大型 STL、渲染数据、模型权重或本地依赖。
 
-在装好依赖的环境中执行以下命令。Windows 上可把 python 替换成上面的虚拟环境解释器路径。Linux 无桌面环境可先执行 `export MUJOCO_GL=egl`，需要可用的 EGL 驱动。无窗口模式仍需渲染相机。
+真实扫描资源：[3D-COSI 数据](https://zenodo.org/records/10091715)，[论文](https://doi.org/10.1038/s41597-023-02684-0)。数据授权独立于项目源码；不得将真实扫描当作本项目原创。
 
-```sh
-python -m scrub_relay --headless --tool scissors
-python -m unittest discover -s tests -v
-```
+## 研究范围
 
-测试覆盖三类器械、定位误差低于 10 mm、放置误差低于 6 mm、其他器械保持原位、复位、空画面和抓错拒绝绑定。阈值仅用于当前固定场景。
-
-## 模块与边界
-
-- `fetch_model.py` 下载 [MuJoCo Menagerie Unitree G1](https://github.com/google-deepmind/mujoco_menagerie/tree/c78175e250ba36b0c131b8886bdce64eb77bb22a/unitree_g1) 的带手模型、网格和 BSD-3-Clause 许可。原始模型保存在 models 下，场景改动仅在内存中进行。
-- `scrub_relay/scene.py` 固定骨盆，设置头部 RGB-D 相机、器械台、三种简化器械与接收区。世界坐标单位为米。后续可替换为 Blender 导出的网格。
-- `scrub_relay/vision.py` 默认用 OpenCV 连通域提取彩色标记，结合深度、视场角和相机外参反投影。可另装 `python -m pip install ultralytics` 并追加 `--weights best.pt`，需自备可信的同名类别权重。当前用检测框中心近似抓取点，厚度补偿基于标记模型，尚未训练或验证 YOLO。
-- `scrub_relay/relay.py` 用生成器顺序执行接近、下降、闭手、抬起、转移、放置、松手、撤离和复位。Mink 只求右臂七关节的位置逆解，路径使用五次插值。闭手后用仿真真值检查距离，在 12 mm 内才让器械随手平移。
-- `scrub_relay/__main__.py` 提供命令行与 MuJoCo 查看器。可从此接入其他指令来源。
-
-当前直接更新关节位置并调用 mj_forward，器械用 mocap 控制，方向固定。没有动力学步进、力反馈、避碰或接收者交互，可能发生穿模。测试通过仅表示运动学流程完成。下一阶段可先增加器械架和腕部姿态约束，再将器械改为自由刚体并用执行器控制手指，独立统计接触抓取成功率。
+九类别为扫描件编号，每类一个 exemplar，不构成跨厂家、未见型号的泛化验证。本阶段验证数据生成流程，不提供临床安全或物理抓取结论。

@@ -1,6 +1,13 @@
 .venv/
-models/
 __pycache__/
 *.pt
 runs/
 *.png
+*.npy
+*.npz
+*.stl
+*.zip
+Capture/Image/
+models/unitree_g1/
+models/instruments_3dcosi/_mesh_tools/
+models/instruments_3dcosi/mujoco_meshes/

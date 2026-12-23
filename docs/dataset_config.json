@@ -1,0 +1,87 @@
+{
+  "seed": 20261224,
+  "width": 960,
+  "height": 720,
+  "scene_file": "instruments_dataset.xml",
+  "scene_sha256": "6dccb3a752a2b201069aa908b9b57ff27e5744d9589ae851d45529de399a15fd",
+  "classes": [
+    {
+      "fine_id": 0,
+      "coarse_id": 0,
+      "scan": "054",
+      "mask_value": 1
+    },
+    {
+      "fine_id": 1,
+      "coarse_id": 0,
+      "scan": "058",
+      "mask_value": 2
+    },
+    {
+      "fine_id": 2,
+      "coarse_id": 0,
+      "scan": "062",
+      "mask_value": 3
+    },
+    {
+      "fine_id": 3,
+      "coarse_id": 1,
+      "scan": "063",
+      "mask_value": 4
+    },
+    {
+      "fine_id": 4,
+      "coarse_id": 1,
+      "scan": "071",
+      "mask_value": 5
+    },
+    {
+      "fine_id": 5,
+      "coarse_id": 1,
+      "scan": "079",
+      "mask_value": 6
+    },
+    {
+      "fine_id": 6,
+      "coarse_id": 2,
+      "scan": "093",
+      "mask_value": 7
+    },
+    {
+      "fine_id": 7,
+      "coarse_id": 2,
+      "scan": "095",
+      "mask_value": 8
+    },
+    {
+      "fine_id": 8,
+      "coarse_id": 2,
+      "scan": "098",
+      "mask_value": 9
+    }
+  ],
+  "background_mask_value": 0,
+  "depth": "camera optical-axis meters, float32 npy",
+  "split_plan": {
+    "train": [
+      420,
+      840,
+      630,
+      210
+    ],
+    "val": [
+      90,
+      180,
+      135,
+      45
+    ],
+    "test": [
+      90,
+      180,
+      135,
+      45
+    ]
+  },
+  "scope": "synthetic scan-ID recognition, not clinical validation; one exemplar per subtype, not unseen-instrument generalization",
+  "rendering": "static mesh; optional raised overlapping visual instruments, no physical contact simulation"
+}

@@ -1,0 +1,80 @@
+{
+  "train": {
+    "images": 2100,
+    "modes": {
+      "multi": 840,
+      "single": 420,
+      "dense": 630,
+      "complex": 210
+    },
+    "instances_by_scan": {
+      "054": 811,
+      "058": 811,
+      "062": 811,
+      "063": 811,
+      "071": 812,
+      "079": 811,
+      "093": 811,
+      "095": 812,
+      "098": 812
+    },
+    "overlap_requested": {
+      "complex": 118,
+      "dense": 244,
+      "multi": 153
+    },
+    "rejected_layouts": 107
+  },
+  "val": {
+    "images": 450,
+    "modes": {
+      "dense": 135,
+      "complex": 45,
+      "multi": 180,
+      "single": 90
+    },
+    "instances_by_scan": {
+      "054": 176,
+      "058": 175,
+      "062": 176,
+      "063": 175,
+      "071": 175,
+      "079": 176,
+      "093": 175,
+      "095": 175,
+      "098": 175
+    },
+    "overlap_requested": {
+      "dense": 49,
+      "complex": 23,
+      "multi": 33
+    },
+    "rejected_layouts": 23
+  },
+  "test": {
+    "images": 450,
+    "modes": {
+      "dense": 135,
+      "multi": 180,
+      "complex": 45,
+      "single": 90
+    },
+    "instances_by_scan": {
+      "054": 172,
+      "058": 172,
+      "062": 172,
+      "063": 172,
+      "071": 172,
+      "079": 172,
+      "093": 172,
+      "095": 172,
+      "098": 172
+    },
+    "overlap_requested": {
+      "multi": 36,
+      "dense": 40,
+      "complex": 24
+    },
+    "rejected_layouts": 15
+  }
+}

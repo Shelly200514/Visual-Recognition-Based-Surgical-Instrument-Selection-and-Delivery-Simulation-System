@@ -1,0 +1,90 @@
+{
+  "dataset": "3D-COSI",
+  "data_record": "https://zenodo.org/records/10091715",
+  "paper": "https://doi.org/10.1038/s41597-023-02684-0",
+  "license": "CC BY 4.0 (v10091715 metadata)",
+  "changes": "Decimated for visual-only rendering. Original units mm, scale 0.001 to metres. Subtype labels provisional: source IDs; no assumed exact manufacturer model.",
+  "meshes": [
+    {
+      "source_id": "054",
+      "category": "Scalpels",
+      "filename": "054_instrument3DCOSI_Scalpels.stl",
+      "source": "https://uni-duisburg-essen.sciebo.de/public.php/dav/files/dPDtWjnMYJ8eiH2/054_instrument3DCOSI_Scalpels.stl",
+      "source_md5": "20a194580eea6a9a31636f7df4e19afa",
+      "visual_faces": 80000,
+      "visual_sha256": "859051b8835d15996c292bcb53a316d92d52d9ff83cb08b3bc432b570e570898"
+    },
+    {
+      "source_id": "058",
+      "category": "Scalpels",
+      "filename": "058_instrument3DCOSI_Scalpels.stl",
+      "source": "https://uni-duisburg-essen.sciebo.de/public.php/dav/files/dPDtWjnMYJ8eiH2/058_instrument3DCOSI_Scalpels.stl",
+      "source_md5": "ee961cc20ee5671d12875eccaa3e5a89",
+      "visual_faces": 138117,
+      "visual_sha256": "b7f73be0754edb1434346037664d1d18b7b207cabed9f1e8760b653fef8f58d8"
+    },
+    {
+      "source_id": "062",
+      "category": "Scalpels",
+      "filename": "062_instrument3DCOSI_Scalpels.stl",
+      "source": "https://uni-duisburg-essen.sciebo.de/public.php/dav/files/dPDtWjnMYJ8eiH2/062_instrument3DCOSI_Scalpels.stl",
+      "source_md5": "b13acb2d8d7022964350eb88f404123a",
+      "visual_faces": 80000,
+      "visual_sha256": "cfc05128752acdb8dbb648ca94ac9e589125d40ff483029269c0b6f42c27ccd8"
+    },
+    {
+      "source_id": "063",
+      "category": "Scissors",
+      "filename": "063_instrument3DCOSI_Scissors.stl",
+      "source": "https://uni-duisburg-essen.sciebo.de/public.php/dav/files/dPDtWjnMYJ8eiH2/063_instrument3DCOSI_Scissors.stl",
+      "source_md5": "ee465c7b0b495c29ef33c7873eed0010",
+      "visual_faces": 80000,
+      "visual_sha256": "2535263c3b4701a0f65946d17cdd9b1db9a3f4bdb7ab875fc446c720d231c7e3"
+    },
+    {
+      "source_id": "071",
+      "category": "Scissors",
+      "filename": "071_instrument3DCOSI_Scissors.stl",
+      "source": "https://uni-duisburg-essen.sciebo.de/public.php/dav/files/dPDtWjnMYJ8eiH2/071_instrument3DCOSI_Scissors.stl",
+      "source_md5": "f2eead96c3e4a088368470e7e9aa7194",
+      "visual_faces": 80000,
+      "visual_sha256": "a85f68d1e0d69cb3fbdad3386f246667e53040333d75881bd9000f9f4fd03951"
+    },
+    {
+      "source_id": "079",
+      "category": "Scissors",
+      "filename": "079_instrument3DCOSI_Scissors.stl",
+      "source": "https://uni-duisburg-essen.sciebo.de/public.php/dav/files/dPDtWjnMYJ8eiH2/079_instrument3DCOSI_Scissors.stl",
+      "source_md5": "318ff5c5e7812089b504d0dd1f9e3002",
+      "visual_faces": 80000,
+      "visual_sha256": "5605f8a16f58c70c86eac7fa613b90454c027e88af13164f6a742e80688aa9ce"
+    },
+    {
+      "source_id": "093",
+      "category": "Tweezers",
+      "filename": "093_instrument3DCOSI_Tweezers.stl",
+      "source": "https://uni-duisburg-essen.sciebo.de/public.php/dav/files/dPDtWjnMYJ8eiH2/093_instrument3DCOSI_Tweezers.stl",
+      "source_md5": "b3dd21e1c42ff23904ff9b19f53f5ec0",
+      "visual_faces": 80000,
+      "visual_sha256": "db45270cf853cf66e033b62508b8780ee2fae56f57a69118fbdf0b18117feaeb"
+    },
+    {
+      "source_id": "095",
+      "category": "Tweezers",
+      "filename": "095_instrument3DCOSI_Tweezers.stl",
+      "source": "https://uni-duisburg-essen.sciebo.de/public.php/dav/files/dPDtWjnMYJ8eiH2/095_instrument3DCOSI_Tweezers.stl",
+      "source_md5": "438dc1660addaa8bf3e2b4cc71181e2c",
+      "visual_faces": 80000,
+      "visual_sha256": "9a6e9a403be4d4987fde7c545e846e360061360c0f55f7a44fa2eeb720cfb57d"
+    },
+    {
+      "source_id": "098",
+      "category": "Tweezers",
+      "filename": "098_instrument3DCOSI_Tweezers.stl",
+      "source": "https://uni-duisburg-essen.sciebo.de/public.php/dav/files/dPDtWjnMYJ8eiH2/098_instrument3DCOSI_Tweezers.stl",
+      "source_md5": "098fe387cff39a4c1da9fb7457d0bb2b",
+      "visual_faces": 80000,
+      "visual_sha256": "a056539639a4c5975bf7b170be811268e8e3f4234c02426810d937a83cdd60c9"
+    }
+  ]
+}
