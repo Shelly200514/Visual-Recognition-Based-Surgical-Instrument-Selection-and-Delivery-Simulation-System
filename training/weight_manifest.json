@@ -1,0 +1,8 @@
+{
+  "purpose": "Pretrained initialization assets observed in the tested local environment. Assets are not included in the source repository.",
+  "weights": [
+    {"model": "YOLO26n-seg", "source": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n-seg.pt", "bytes": 6719965, "sha256": "361FBFABAB285C3237700B6BB91D7ECFA602CD945FFFDA8DBE1242829B71E73F"},
+    {"model": "ResNet18", "source": "https://download.pytorch.org/models/resnet18-f37072fd.pth", "bytes": 46830571, "sha256": "F37072FD47E89C5E827621C5BAFFA7500819F7896BBACEC160B1A16C560E07EC"},
+    {"model": "DeiT-Tiny", "source": "https://huggingface.co/timm/deit_tiny_patch16_224.fb_in1k/tree/80e968688553f219e4a86f940ed945a23709c16f", "revision": "80e968688553f219e4a86f940ed945a23709c16f", "bytes": 22883348, "sha256": "21D4764D94F6C3FFDB6DA3581115A0A1EE2D505537D96883B540E54766407C9E"}
+  ]
+}

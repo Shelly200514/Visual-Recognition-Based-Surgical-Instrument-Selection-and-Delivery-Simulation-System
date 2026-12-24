@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.1 — 2026-12-24
+
+- Corrected YOLO polygon coordinates for pixel-center rasterization, with identical splits and source data.
+- Added GPU training and resume pipeline for two detectors and two classifiers; four smoke tests passed.
+- Added frozen held-out evaluation protocol, metrics and offline demo viewer; CPU and adapter smoke checks passed.
+- Source milestone only: formal training in progress; no final comparison results or weights included.
+
 ## v0.3.0 — 2026-12-23
 
 - Exported identical YOLO 9/3-class segmentation splits and 10,428 fine-grained crops.
