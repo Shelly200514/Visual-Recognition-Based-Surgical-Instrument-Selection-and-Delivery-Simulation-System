@@ -24,6 +24,8 @@ Start-Process '.\demo\output\evaluation.html'
 
 页面默认优先使用评估保存的前几张四宫格，按 GT/A/B/C 切分原有预览，所以图与指标来自同一轮。可以指定其他帧：若该帧未保存预览，仍可查置信度、像素数、三维点；**不会根据坐标补画“预测掩膜”**。单帧耗时只来自 `latency.csv` 对应帧的冷启动/热机记录；未计时显示“—”，不是 0 毫秒。全测试集指标与示例帧分开，不能把几个演示样本的表现当作总体结论。
 
+全测试集表格的**主要端到端成功率**（e2e_success_rate）为正确细类匹配实例数 TP / 真值数 GT，即类别感知召回；**综合识别率**（e2e_union_accuracy）为 TP /（GT + 未匹配预测数），额外惩罚多报；旧字段 e2e_accuracy 始终指后者，不能当作主要成功率。查看旧报告时，若缺新字段，页面从 correct / gt 计数恢复主要成功率；缺有效计数则显示“—”，而非误用旧分数。两指标都不是抓取成功率。
+
 脚本检查正式结果类型、完成状态、权重指纹记录、标签映射、原始数据配置及分割索引指纹。拒绝 oracle、冒烟实验、不完整测试集或来自另一份数据的报告。默认操作点采用这次评估记录的**检测置信度阈值**；B/C 最终分数和检测分数不等价。B、C 共用分割和几何定位，细分类器不同。
 
 ## 可选：拿验证帧现场跑 CPU 模型
@@ -36,6 +38,8 @@ Start-Process '.\demo\output\live.html'
 ```
 
 默认读取 `training/runs/exp_yolo9/weights/best.pt`、`exp_yolo3/weights/best.pt`、`exp_resnet18/best.pt` 和 `exp_deit_tiny/best.pt`（均在 `training/runs/` 下）。如路径不同，用 `--weights A.pt COARSE.pt B.pt C.pt` 指定自己的本地权重，顺序不能颠倒。此模式只用 CPU，不会训练，不会自动切 GPU。验证帧的现场耗时与正式 GPU 热机基准**不要横向混用**。
+
+如需现场从 MuJoCo 相机重新采集 RGB-D，而非读取已保存影像，待正式训练结束后使用 [现场单帧相机演示](CAMERA_DEMO.md)。
 
 ## 五分钟怎么讲
 

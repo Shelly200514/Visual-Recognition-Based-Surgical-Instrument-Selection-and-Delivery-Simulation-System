@@ -3,7 +3,7 @@
 运行（在原 MuJoCo Python 环境中）：
 
 ```powershell
-python training/export_datasets.py --name export_smoke --smoke
+python training/export_datasets.py --name export_smoke_20261223 --smoke
 python training/export_datasets.py --name prepared_20261223
 ```
 

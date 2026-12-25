@@ -64,6 +64,8 @@ python -m unittest discover -s tests -p test_vision_data.py -v
 
 记录 Python、PyTorch、CUDA、驱动、Ultralytics、timm 版本、显卡、预训练权重来源和哈希、数据配置哈希、代码版本、随机种子、最终参数、epoch 和 best checkpoint。禁用不必要的测试随机增强。保留 train/val logs、权重与输出到本地；公开实测结果和可复现源码，不上传模型权重、原始模型、原始图像或运行环境。
 
+正式测试前执行 `python -m evaluation.provenance` 冻结四个已完成、配置符合上述预算的验证集选优权重及其训练完成标记 SHA-256。随后正式入口 `python -m evaluation.run --name final_abc --split test` 在读取 test 帧索引之前校验清单、数据配置、权重哈希和固定评价设置；拒绝未完成训练、烟测权重及部分 test。详情见 `evaluation/README.md`。
+
 ## 3. 统一测试与验收口径
 
 1. **匹配与公平阈值**：原图同一像素坐标系回放掩膜。固定检测置信度 0.25 为统一工作点，统一 NMS/模型预测设置，不在 test 寻优；几何匹配用类别无关的最大有效一对一匹配（Hungarian，mask IoU≥0.50），优先最大化有效匹配数，其次 IoU。B/C 共用前端的全部检出、阈值与匹配；未检测实例也进入总分母，禁止只统计成功匹配的分类精度。

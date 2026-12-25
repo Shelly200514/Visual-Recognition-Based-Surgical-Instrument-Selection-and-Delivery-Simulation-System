@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.0 — 2026-12-25
+
+- Completed all four formal fine-tuning runs (two 50-epoch detectors and two 30-epoch classifiers), followed by one frozen 450-frame held-out comparison.
+- Added checkpoint provenance gate and measured A/B/C results: 1548 ground-truth instances, end-to-end success 95.80% / 97.22% / 96.83%.
+- Added structured Chinese results report, per-class/size metrics, paired frame uncertainty, latency and localization coverage. The report script checks completed real runs before export.
+- Offline real-result viewer generated and 18 demo unit tests passed. Added CPU MuJoCo camera demo and validated two real validation layouts (ten states), target highlight, moved/hidden/restored object refresh and identical B/C masks/coordinates. GUI keyboard controls not manually tested. Raw data, weights, detailed predictions and local environments remain local.
+- The scope is synthetic visual perception only; no clinical or physical-grasp claim.
+
 ## v0.3.1 — 2026-12-24
 
 - Corrected YOLO polygon coordinates for pixel-center rasterization, with identical splits and source data.

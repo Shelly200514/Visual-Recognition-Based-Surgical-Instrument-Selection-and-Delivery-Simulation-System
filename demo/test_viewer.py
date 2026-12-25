@@ -84,6 +84,39 @@ class ViewerTests(unittest.TestCase):
                 self.assertEqual(int(tile[10,10].argmax()),channel)
             with self.assertRaises(ValueError):viewer.tile_uris(p,(10,10))
 
+    def test_summary_distinguishes_primary_and_union_metrics(self):
+        operation={'correct':6,'gt':8,'unmatched_pred':4,
+                   'e2e_success_rate':.75,'e2e_union_accuracy':.5,'e2e_accuracy':.5,
+                   'localization_geometry':{'mae_mm':3.}}
+        model={'operating':operation,'AP':{'mask_AP50_95':.25}}
+        result={'models':{k:model for k in viewer.METHODS},
+                'latency':{'summary':{k:{'warm':{'pipeline_ms':{'median':10.}}}
+                                      for k in viewer.METHODS}}}
+        summary=viewer.aggregate(result)
+        for k in viewer.METHODS:
+            self.assertEqual(summary[k]['e2e_success_rate'],.75)
+            self.assertEqual(summary[k]['e2e_union_accuracy'],.5)
+            self.assertEqual(summary[k]['ap'],.25)
+        doc=viewer.render({'summary':summary})
+        self.assertIn('主要端到端成功率 (TP/GT)',doc)
+        self.assertIn('综合识别率（含多报惩罚）',doc)
+        self.assertIn('GT + 未匹配预测数',doc)
+        self.assertIn('pct(r.e2e_success_rate),pct(r.e2e_union_accuracy)',doc)
+
+    def test_legacy_union_is_never_relabelled_primary(self):
+        self.assertEqual(viewer.e2e_metrics({'correct':6,'gt':8,'e2e_accuracy':.5}),
+                         {'e2e_success_rate':.75,'e2e_union_accuracy':.5})
+        self.assertEqual(viewer.e2e_metrics({'e2e_accuracy':.5}),
+                         {'e2e_success_rate':None,'e2e_union_accuracy':.5})
+        self.assertEqual(viewer.e2e_metrics({'correct':0,'gt':0,'e2e_accuracy':0.}),
+                         {'e2e_success_rate':None,'e2e_union_accuracy':0.})
+        self.assertEqual(viewer.e2e_metrics({'correct':0,'gt':5,'e2e_accuracy':0.}),
+                         {'e2e_success_rate':0.,'e2e_union_accuracy':0.})
+
+    def test_explicit_null_primary_does_not_become_zero_or_union(self):
+        self.assertEqual(viewer.e2e_metrics({'e2e_success_rate':None,'e2e_union_accuracy':None}),
+                         {'e2e_success_rate':None,'e2e_union_accuracy':None})
+
     def test_no_script_injection_and_no_out_of_range_class(self):
         doc=viewer.render({'source':'</script><script>alert(1)</script>'})
         self.assertNotIn('</script><script>alert',doc)

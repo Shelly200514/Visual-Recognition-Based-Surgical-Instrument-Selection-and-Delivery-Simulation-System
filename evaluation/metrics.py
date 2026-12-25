@@ -200,9 +200,15 @@ def summarize(records, conf=.25, threshold=.5):
         per_class[scan]={'gt':support,'pred':preds,'matched':matched,'correct':correctly,
                          'geometry_recall':ratio(matched,support),**prf(correctly,preds,support)}
     m=totals['matched']; n=totals['gt']; c=totals['correct']; p=totals['pred']
+    class_f1=[v['f1'] for v in per_class.values() if v['f1'] is not None]
+    union_accuracy=ratio(c,n+totals['unmatched_pred'])
     return {**totals,'frames':len(records),**prf(c,p,n),
+            'macro_f1':float(np.mean(class_f1)) if class_f1 else None,
+            'macro_f1_class_count':len(class_f1),
             'geometry_recall':ratio(m,n),'classification_given_match':ratio(c,m),
-            'e2e_accuracy':ratio(c,n+totals['unmatched_pred']),
+            'e2e_success_rate':ratio(c,n),
+            'e2e_union_accuracy':union_accuracy,
+            'e2e_accuracy':union_accuracy,  # compatibility with earlier viewer/reports
             'matched_mask_mean_iou':float(np.mean(ious)) if ious else None,
             'localization_geometry':summarize_errors(allerr,n),
             'localization_correct_class':summarize_errors(okerr,n),
@@ -280,19 +286,42 @@ def paired_bootstrap(results, conf=.25, threshold=.5, n_boot=1000, seed=20261224
     if any([r['frame'] for r in results[k]]!=ids for k in names):
         raise ValueError('Paired bootstrap requires same ordered frame IDs')
     metrics={}
+    n_class=len(SCANS)
     for k in names:
-        rows=[operating(r,conf,threshold) for r in results[k]]
-        metrics[k]=np.array([[r['correct'],r['gt'],r['pred'],r['gt']+r['unmatched_pred']] for r in rows],dtype=float)
+        values=[]
+        for r in results[k]:
+            op=operating(r,conf,threshold)
+            cm=op['confusion']
+            errors=[d['error_mm'] for d in op['detail'] if d['error_mm'] is not None]
+            correct_errors=[d['error_mm'] for d in op['detail']
+                            if d['status']=='correct' and d['error_mm'] is not None]
+            values.append(np.concatenate((
+                [op['correct'],op['gt'],op['pred'],op['gt']+op['unmatched_pred']],
+                np.diag(cm)[:n_class],cm[:,:n_class].sum(axis=0),cm[:n_class,:].sum(axis=1),
+                [len(errors),sum(errors),len(correct_errors),sum(correct_errors)])))
+        metrics[k]=np.asarray(values,float)
     rng=np.random.default_rng(seed)
-    def scores(arr):
-        v=arr.sum(axis=-2); c,g,p,e=np.moveaxis(v,-1,0)
+    # One shared draw per bootstrap iteration, with whole scenes (frames) as units.
+    # Count repeated scenes rather than materializing every per-class detail array.
+    draw=rng.integers(0,len(ids),size=(n_boot,len(ids)))
+    counts=np.asarray([np.bincount(row,minlength=len(ids)) for row in draw],float)
+    def scores(v):
+        c,g,p,e=np.moveaxis(v[...,:4],-1,0)
         def div(x,y):
             return np.divide(x,y,out=np.full_like(x,np.nan),where=y>0)
-        return np.stack([div(c,g),div(c,p),div(2*c,p+g),div(c,e)],axis=-1)
-    draw=rng.integers(0,len(ids),size=(n_boot,len(ids)))
-    sample={k:scores(v[draw,:]) for k,v in metrics.items()}
-    point={k:scores(v) for k,v in metrics.items()}
-    metric_names=('recall','precision','f1','e2e_accuracy')
+        tp,cp,cg=np.split(v[...,4:4+3*n_class],3,axis=-1)
+        class_f1=div(2*tp,cp+cg)
+        macro=div(np.nansum(class_f1,axis=-1),np.isfinite(class_f1).sum(axis=-1))
+        ng,eg,nc,ec=np.moveaxis(v[...,4+3*n_class:],-1,0)
+        return np.stack([div(c,g),div(c,p),div(2*c,p+g),div(c,e),
+                         div(c,g),div(c,e),macro,div(ng,g),div(eg,ng),
+                         div(nc,g),div(ec,nc)],axis=-1)
+    sample={k:scores(counts@v) for k,v in metrics.items()}
+    point={k:scores(v.sum(axis=0)) for k,v in metrics.items()}
+    metric_names=('recall','precision','f1','e2e_accuracy',
+                  'e2e_success_rate','e2e_union_accuracy','macro_f1',
+                  'localization_geometry_coverage','localization_geometry_mae_mm',
+                  'localization_correct_class_coverage','localization_correct_class_mae_mm')
     def report(samples,points):
         out={}
         for i,m in enumerate(metric_names):
@@ -301,7 +330,8 @@ def paired_bootstrap(results, conf=.25, threshold=.5, n_boot=1000, seed=20261224
         return out
     individual={k:report(sample[k],point[k]) for k in names}
     paired={f'{b}_minus_{a}':report(sample[b]-sample[a],point[b]-point[a]) for i,a in enumerate(names) for b in names[i+1:]}
-    return {'resamples':n_boot,'seed':seed,'unit':'frame','individual':individual,'paired_differences':paired}
+    return {'resamples':n_boot,'seed':seed,'unit':'frame','individual':individual,'paired_differences':paired,
+            'localization_scope':'coverage uses all GT; MAE is conditional on valid matched positions (potentially different GT subsets by pipeline). Compare both, not errors alone.'}
 
 
 

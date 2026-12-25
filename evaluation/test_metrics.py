@@ -40,6 +40,10 @@ class MetricsTests(unittest.TestCase):
         s=summarize([record(gt,pp)])
         self.assertEqual((s['gt'],s['pred'],s['matched'],s['correct'],s['wrong'],s['miss'],s['unmatched_pred']),(3,3,2,1,1,1,1))
         self.assertAlmostEqual(s['e2e_accuracy'],.25)
+        self.assertAlmostEqual(s['e2e_union_accuracy'],.25)
+        self.assertAlmostEqual(s['e2e_success_rate'],1/3)
+        self.assertEqual(s['macro_f1_class_count'],5)
+        self.assertAlmostEqual(s['macro_f1'],1/5)
         self.assertAlmostEqual(s['precision'],1/3);self.assertAlmostEqual(s['recall'],1/3)
         self.assertEqual(s['confusion'][1][3],1)
         self.assertEqual(s['confusion'][2][9],1)
@@ -79,6 +83,33 @@ class MetricsTests(unittest.TestCase):
         b=paired_bootstrap({'A':a,'B':a},n_boot=100)
         ci=b['paired_differences']['B_minus_A']['recall']
         self.assertEqual(ci,{'estimate':0.,'ci95':[0.,0.]})
+    def test_paired_position_error_and_coverage(self):
+        gt=[Instance(0,block(0,0))]
+        # A valid position for one scene only. B has geometry for both,
+        # but the second object's class is wrong.
+        a=[record(gt,gt,frame='x'),record(gt,[],frame='y')]
+        b=[record(gt,gt,frame='x'),record(gt,[Instance(1,gt[0].mask)],frame='y')]
+        for r,x in [(a[0],.002),(b[0],.004),(b[1],.008)]:
+            r['truth'][0]['world_m']=[0.,0.,0.]
+            r['pred'][0]['world_m']=[x,0.,0.]
+        ci=paired_bootstrap({'A':a,'B':b},n_boot=100)
+        one=ci['individual']['A']; other=ci['individual']['B']
+        self.assertAlmostEqual(one['localization_geometry_coverage']['estimate'],.5)
+        self.assertAlmostEqual(one['localization_geometry_mae_mm']['estimate'],2.)
+        self.assertAlmostEqual(other['localization_geometry_coverage']['estimate'],1.)
+        self.assertAlmostEqual(other['localization_geometry_mae_mm']['estimate'],6.)
+        self.assertAlmostEqual(other['localization_correct_class_coverage']['estimate'],.5)
+        self.assertAlmostEqual(other['localization_correct_class_mae_mm']['estimate'],4.)
+        d=ci['paired_differences']['B_minus_A']
+        self.assertAlmostEqual(d['localization_geometry_mae_mm']['estimate'],4.)
+        self.assertAlmostEqual(d['localization_correct_class_mae_mm']['estimate'],2.)
+        self.assertAlmostEqual(d['localization_geometry_coverage']['estimate'],.5)
+        self.assertAlmostEqual(d['e2e_success_rate']['estimate'],0.)
+        self.assertAlmostEqual(one['macro_f1']['estimate'],2/3)
+        self.assertAlmostEqual(other['macro_f1']['estimate'],1/3)
+        no_position=paired_bootstrap({'A':[a[1]],'B':[a[1]]},n_boot=10)
+        self.assertIsNone(no_position['individual']['A']['localization_geometry_mae_mm']['estimate'])
+        self.assertIsNone(no_position['paired_differences']['B_minus_A']['localization_geometry_mae_mm']['ci95'])
     def test_empty(self):
         r=record([],[])
         self.assertEqual(operating(r)['matched'],0)

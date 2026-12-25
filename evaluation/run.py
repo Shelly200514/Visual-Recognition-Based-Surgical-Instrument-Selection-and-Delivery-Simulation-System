@@ -6,6 +6,7 @@ import numpy as np
 from .metrics import (SCANS,LABELS,Instance,frame_record,visible_centroid,operating,
                       summarize,mask_ap,strata,paired_bootstrap,paired_size_recall,paired_latency_intervals)
 from .predictors import Pipelines
+from .provenance import MANIFEST, settings_from, verify
 
 ROOT=Path(__file__).resolve().parent.parent
 NAMES=('A','B','C')
@@ -157,6 +158,7 @@ def main():
     p.add_argument('--coarse-weights',type=Path,default=ROOT/'training/runs/exp_yolo3/weights/best.pt')
     p.add_argument('--b-weights',type=Path,default=ROOT/'training/runs/exp_resnet18/best.pt')
     p.add_argument('--c-weights',type=Path,default=ROOT/'training/runs/exp_deit_tiny/best.pt')
+    p.add_argument('--manifest',type=Path,default=ROOT/MANIFEST,help='frozen final checkpoint manifest from evaluation.provenance')
     p.add_argument('--device',default='cuda:0')
     p.add_argument('--imgsz',type=int,default=960)
     p.add_argument('--conf',type=float,default=.25,help='operating detector confidence fixed before final test')
@@ -179,8 +181,17 @@ def main():
         raise ValueError('Adapter smoke requires --split val --limit 1..10 --device cpu; not mock or test.')
     if a.limit is not None and a.limit<1: raise ValueError('Positive limit required')
     if min(a.previews,a.warmup,a.benchmark_frames,a.bootstrap)<0: raise ValueError('Nonnegative counts required')
+    weights={'A':a.a_weights,'BC':a.coarse_weights,'B':a.b_weights,'C':a.c_weights}
+    provenance=None
+    if a.split=='test':
+        if a.limit is not None:
+            raise ValueError('The held-out test must be evaluated in full; use validation for partial checks')
+        # This gate must run before read_index opens the held-out frame index.
+        provenance=verify(a.manifest,ROOT,a.raw,weights,settings_from(a))
     folder,rows=read_index(a.raw,a.split)
     total=len(rows)
+    if a.split=='test' and total!=450:
+        raise ValueError(f'Expected 450 frozen test frames, got {total}')
     if a.limit: rows=rows[:a.limit]
     output=ROOT/'evaluation'/'runs'/a.name
     output.mkdir(parents=True,exist_ok=False)
@@ -192,11 +203,14 @@ def main():
          'scope':'closed synthetic scan ID, one mesh each; no clinical validation or unseen-instrument claim',
          'fine_decision':'B/C restrict to predicted coarse subclass trio; AP score=detector confidence times conditional fine softmax; operating acceptance by detector score',
          'localization':'mean visible world surface points using true depth; no physical grasp or object centre claim'}
+    if provenance is not None: cfg['checkpoint_provenance']=provenance
     write_json(output/'status.json',{'state':'running','config':cfg})
     pipes=None; timing=None
     if not a.mock_smoke:
-        weights={'A':a.a_weights,'BC':a.coarse_weights,'B':a.b_weights,'C':a.c_weights}
         cfg['checkpoints']={k:{'name':v.name,'sha256':sha(v)} for k,v in weights.items()}
+        if provenance is not None and any(cfg['checkpoints'][k]['sha256']!=entry['sha256']
+                for k,entry in provenance['manifest']['checkpoints'].items()):
+            raise RuntimeError('A checkpoint changed after the provenance gate')
         pipes=Pipelines(a.a_weights,a.coarse_weights,a.b_weights,a.c_weights,a.device,a.imgsz,a.nms_iou,a.max_det)
         print('Benchmark fixed operating point',flush=True)
         timing=benchmark(pipes,folder,rows,a.conf,a.warmup,a.benchmark_frames)
@@ -245,7 +259,11 @@ def main():
     out={'config':cfg,'models':all_metrics,'classifier_GT_crop_oracle_audit':classifier_summary(crop_rows),
          'latency':None if timing is None else {k:v for k,v in timing.items() if k!='measured'},
          'paired_frame_bootstrap':comparison,
-         'definitions':{'e2e_accuracy':'correct geometry-matched 9-class labels / (all GT + unmatched predictions)',
+         'definitions':{'e2e_success_rate':'primary end-to-end success: correct geometry-matched 9-class labels / all GT (equal to recall)',
+                        'e2e_union_accuracy':'correct geometry-matched 9-class labels / (all GT + unmatched predictions); extra predictions penalized',
+                        'e2e_accuracy':'legacy alias of e2e_union_accuracy',
+                        'macro_f1':'mean of per-class F1 across scan classes with GT or kept predictions; neither present is NA',
+                        'localization_bootstrap':'coverage = valid error count / all GT; MAE is conditional on valid matches, possibly different object subsets per pipeline; paired resampling by identical frame IDs',
                         'precision_recall_f1':'correct geo-matched classes / kept predictions, GT; F1=2correct/(G+P)',
                         'mask_AP':'class-aware confidence matching, 101 recall samples; original raster labels, no polygon approximation or crowd handling',
                         'small_objects':'GT visible area < 32^2 original px; medium <96^2; recall-based groups',

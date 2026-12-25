@@ -137,7 +137,7 @@ def main():
     if not a.name.isidentifier(): raise ValueError('Use a simple output folder name')
     setup_scene()
     output=OUT/a.name
-    output.mkdir(exist_ok=False)
+    output.mkdir(parents=True,exist_ok=False)
     model=mujoco.MjModel.from_xml_path(str(SCENE))
     data=mujoco.MjData(model)
     assert model.vis.quality.offsamples==0

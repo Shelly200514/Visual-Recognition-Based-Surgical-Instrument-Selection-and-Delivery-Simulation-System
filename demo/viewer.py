@@ -137,8 +137,24 @@ def tile_uris(path, shape):
     return dict(zip(METHODS,(image_uri(m[:h,w:]),image_uri(m[h:,:w]),image_uri(m[h:,w:]))))
 
 
+def e2e_metrics(op):
+    """Read new results, or derive primary TP/GT from the old report's counts.
+
+    The historical e2e_accuracy measured the *union* denominator, never TP/GT.
+    If old counts are missing or have no GT, the primary value stays unavailable.
+    """
+    if 'e2e_success_rate' in op:
+        success = op['e2e_success_rate']
+    else:
+        correct, gt = op.get('correct'), op.get('gt')
+        success = (correct / gt if type(correct) is int and type(gt) is int
+                   and 0 <= correct <= gt and gt > 0 else None)
+    union = op.get('e2e_union_accuracy', op.get('e2e_accuracy'))
+    return {'e2e_success_rate': success, 'e2e_union_accuracy': union}
+
+
 def aggregate(result):
-    return {k:{'e2e':v['operating']['e2e_accuracy'], 'ap':v['AP']['mask_AP50_95'],
+    return {k:{**e2e_metrics(v['operating']), 'ap':v['AP']['mask_AP50_95'],
                'xyz':v['operating']['localization_geometry']['mae_mm'],
                'ms':(result['latency']['summary'][k]['warm']['pipeline_ms'] or {}).get('median')}
             for k,v in ((k,result['models'][k]) for k in METHODS)}
